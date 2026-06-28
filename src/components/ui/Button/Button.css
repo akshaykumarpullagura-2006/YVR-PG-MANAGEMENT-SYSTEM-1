@@ -1,0 +1,28 @@
+.hm-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+
+.hm-btn-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.hm-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.hm-btn-secondary {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.hm-btn-danger {
+  background: #ef4444;
+  color: white;
+}

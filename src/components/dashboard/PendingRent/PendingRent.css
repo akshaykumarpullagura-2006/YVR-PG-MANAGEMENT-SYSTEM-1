@@ -1,0 +1,120 @@
+.pending-card{
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius:20px;
+    padding:24px;
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+}
+
+.pending-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.pending-header span{
+    background:#FEF3C7;
+    color:#B45309;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.pending-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 0;
+    border-bottom:1px solid var(--border-color);
+}
+
+.pending-item:last-child{
+    border-bottom:none;
+}
+
+.pending-item h4{
+    margin:0;
+}
+
+.pending-item p{
+    margin-top:5px;
+    color:#64748B;
+}
+
+.pending-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.pending-right h3 {
+  margin-bottom: 0px;
+}
+
+.pending-right .flex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collect-btn {
+  background: var(--color-primary, #2563eb);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.collect-btn:hover {
+  background: var(--color-primary-hover, #1d4ed8);
+  transform: translateY(-1px);
+}
+
+.whatsapp-btn {
+  background: #25D366 !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.whatsapp-btn:hover {
+  background: #128C7E !important;
+  transform: translateY(-1px);
+}
+
+.call-btn {
+  background: var(--bg-slate-tint, #f1f5f9) !important;
+  color: var(--text-primary, #0f172a) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  padding: 8px !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.call-btn:hover {
+  background: var(--bg-hover, #cbd5e1) !important;
+  transform: translateY(-1px);
+}
+
+.pending-empty-state {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  padding: 30px 0;
+  font-weight: 500;
+}

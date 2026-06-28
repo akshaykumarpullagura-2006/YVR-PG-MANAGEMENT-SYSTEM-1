@@ -1,0 +1,57 @@
+.activity-card{
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius:20px;
+    padding:24px;
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+}
+
+.activity-card h2{
+    margin-bottom:20px;
+}
+
+.activity-item{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:15px 0;
+    border-bottom:1px solid var(--border-color);
+}
+
+.activity-item:last-child{
+    border-bottom:none;
+}
+
+.activity-dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+}
+
+.activity-content{
+    flex:1;
+}
+
+.activity-content h4{
+    margin:0;
+    font-size:15px;
+}
+
+.activity-content p{
+    margin:4px 0 0;
+    color:#64748B;
+    font-size:13px;
+}
+
+.activity-item span{
+    color:#94A3B8;
+    font-size:13px;
+}
+
+.activity-empty-state {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  padding: 35px 0;
+  font-weight: 500;
+}

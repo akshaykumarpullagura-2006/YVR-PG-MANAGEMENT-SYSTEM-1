@@ -1,0 +1,28 @@
+.input-group{
+    width:100%;
+    margin-bottom:20px;
+}
+
+.input-group label{
+    display:block;
+    margin-bottom:8px;
+    font-size:14px;
+    font-weight:600;
+    color:#334155;
+}
+
+.input-group input{
+    width:100%;
+    padding:16px;
+    border:1px solid #CBD5E1;
+    border-radius:12px;
+    font-size:16px;
+    transition:all .3s ease;
+    outline:none;
+    background:white;
+}
+
+.input-group input:focus{
+    border-color:#2563EB;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+}

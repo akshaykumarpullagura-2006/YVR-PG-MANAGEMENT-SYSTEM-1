@@ -1,0 +1,11 @@
+/* Settings page overrides */
+.settings-page {
+  padding-bottom: 40px;
+}
+
+.settings-page label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}

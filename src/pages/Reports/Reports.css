@@ -1,0 +1,64 @@
+/* Reports styling layout */
+.reports-page {
+  padding-bottom: 40px;
+}
+
+.print-header {
+  display: none;
+}
+
+/* Printable PDF stylesheet settings */
+@media print {
+  /* Hide sidebars, navbars, filters, headers and buttons */
+  .sidebar,
+  .navbar,
+  .page-header,
+  .filter-bar,
+  .no-print,
+  button,
+  select,
+  input {
+    display: none !important;
+  }
+
+  /* Make print header visible */
+  .print-header {
+    display: block !important;
+  }
+
+  /* Reset main layouts margins */
+  body,
+  .app-layout,
+  main,
+  .crud-page,
+  .reports-page {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    color: black !important;
+    width: 100% !important;
+  }
+
+  .table-responsive {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+    overflow-y: visible !important;
+    max-height: none !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th, td {
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 10px !important;
+    font-size: 11px !important;
+  }
+
+  th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+  }
+}
