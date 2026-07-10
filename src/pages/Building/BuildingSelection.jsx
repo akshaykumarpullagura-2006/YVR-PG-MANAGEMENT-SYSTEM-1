@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Building2, Sparkles, Plus, Search } from "lucide-react";
+import { Building2, Plus, Search } from "lucide-react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase/firebaseConfig";
 
@@ -9,11 +9,13 @@ import BuildingCard from "../../components/BuildingCard/BuildingCard";
 import BuildingForm from "../../components/BuildingForm";
 import { getBuildings, addBuilding } from "../../services/buildingService";
 import { toast } from "sonner";
+import { useBuilding } from "../../context/BuildingContext";
 
 import "./BuildingSelection.css";
 
 function BuildingSelection() {
   const navigate = useNavigate();
+  const { setSelectedBuilding } = useBuilding();
 
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,10 +23,6 @@ function BuildingSelection() {
   const [search, setSearch] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const [stats, setStats] = useState({});
-
-  useEffect(() => {
-    loadBuildings();
-  }, []);
 
   const loadBuildings = async () => {
     try {
@@ -72,6 +70,9 @@ function BuildingSelection() {
 
       setStats(statsMap);
       setBuildings(data);
+      if (data.length === 0) {
+        setShowAddForm(true);
+      }
     } catch (err) {
       console.error("Error loading building data:", err);
       toast.error("Failed to load buildings");
@@ -80,13 +81,14 @@ function BuildingSelection() {
     }
   };
 
+  useEffect(() => {
+    loadBuildings();
+  }, []);
+
   const handleOpen = (building) => {
     setOpening(true);
 
-    localStorage.setItem(
-      "selectedBuilding",
-      JSON.stringify(building)
-    );
+    setSelectedBuilding(building);
 
     setTimeout(() => {
       navigate("/dashboard");
@@ -137,7 +139,7 @@ function BuildingSelection() {
       <header className="top-bar">
         <div className="brand">
           <Building2 size={24} className="text-blue-500" />
-          <span>HAIL MARY</span>
+          <span>YVR</span>
         </div>
         <div className="top-right">
           <span className="welcome">
@@ -157,7 +159,7 @@ function BuildingSelection() {
           <div className="logo-circle">
             <Building2 size={42} />
           </div>
-          <h1>HAIL MARY</h1>
+          <h1>YVR</h1>
           <p>
             Select one of your buildings to continue managing your PG.
           </p>

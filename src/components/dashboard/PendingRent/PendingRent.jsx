@@ -6,7 +6,7 @@ function PendingRent({ items, onCollect }) {
   const handleWhatsAppClick = (student) => {
     const msg = generateRentReminder(
       student.student,
-      student.buildingName || student.building || "HAIL MARY PG",
+      student.buildingName || student.building || "YVR PG",
       student.room || "N/A",
       student.amount
     );

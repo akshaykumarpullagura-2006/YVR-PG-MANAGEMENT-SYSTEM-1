@@ -1,0 +1,43 @@
+.admissions-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.wizard-progress-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.wizard-step-content {
+  min-height: 250px;
+}
+
+/* Premium form selections */
+.admissions-page select,
+.admissions-page input[type="text"],
+.admissions-page input[type="email"],
+.admissions-page input[type="date"] {
+  transition: all 0.2s ease;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.admissions-page select:focus,
+.admissions-page input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Drag drop area hover */
+.admissions-page .border-dashed:hover {
+  border-color: #2563eb !important;
+  background-color: rgba(37, 99, 235, 0.02) !important;
+}
+
+/* Animations */
+.wizard-step-content {
+  position: relative;
+}

@@ -1,5 +1,6 @@
 import Sidebar from "../components/Sidebar/Sidebar";
 import Navbar from "../components/Navbar/Navbar";
+import AIAssistant from "../components/AIAssistant/AIAssistant";
 import { Outlet } from "react-router-dom";
 import { useState } from "react";
 
@@ -28,6 +29,9 @@ function MainLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Floating AI Operational Assistant */}
+      <AIAssistant />
     </div>
   );
 }

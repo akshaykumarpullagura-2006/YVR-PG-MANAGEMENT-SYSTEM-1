@@ -114,8 +114,8 @@ function Dashboard() {
       setStats({
         ...statsData,
         students: activeStudentsCount,
-        occupancyRate: statsData.totalBeds > 0 ? Math.round((activeStudentsCount / statsData.totalBeds) * 100) : 0,
-        vacantBeds: Math.max(0, statsData.totalBeds - activeStudentsCount),
+        occupancyRate: statsData.beds > 0 ? Math.round((activeStudentsCount / statsData.beds) * 100) : 0,
+        vacantBeds: Math.max(0, statsData.beds - activeStudentsCount),
         revenue: totalRentCollected,
         pendingRent: totalPendingAmount,
         profit: totalRentCollected - statsData.expenses,
@@ -363,19 +363,15 @@ function Dashboard() {
             <div className="skeleton-card animate-pulse bg-white rounded-2xl h-32" />
             <div className="skeleton-card animate-pulse bg-white rounded-2xl h-32" />
           </div>
-          <div className="skeleton-charts mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="skeleton-chart animate-pulse bg-white rounded-2xl h-[380px]" />
-            <div className="skeleton-chart animate-pulse bg-white rounded-2xl h-[380px]" />
-          </div>
         </div>
       ) : (
         <>
-          {/* Live KPI Cards */}
+          {/* Main Financial & Resident KPIs */}
           <div className="kpi-grid">
             <KPICard
-              title="Rooms Logged"
+              title="Rooms Registered"
               value={stats.rooms}
-              percentage="Total capacity"
+              percentage={`${stats.floors || 0} Floors configured`}
               color="#2563EB"
               icon={<Building2 size={24} />}
             />
@@ -403,6 +399,78 @@ function Dashboard() {
               color={stats.profit >= 0 ? "#10B981" : "#EF4444"}
               icon={<Activity size={24} />}
             />
+          </div>
+
+          {/* Live ERP Operations Monitor (Additional Widgets) */}
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xs rounded-[22px] p-6 mb-6">
+            <h3 className="text-base font-bold text-[var(--text-primary)] mb-5 flex items-center gap-2">
+              <Activity className="text-blue-500" size={18} />
+              <span>YVR Real-Time Operations Monitor</span>
+            </h3>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Total Buildings</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.buildings}</span>
+              </div>
+              
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Total Floors</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.floors}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Total Beds</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.beds}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Occupied Beds</span>
+                <span className="text-lg font-bold text-blue-600 dark:text-blue-400">{stats.occupiedBeds}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Vacant Beds</span>
+                <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{stats.vacantBeds}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Today's Collection</span>
+                <span className="text-sm font-bold text-[var(--text-primary)]">₹{stats.todayCollection.toLocaleString()}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Active Staff</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.staff} staff</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Visitors Today</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.visitors}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Pending Tickets</span>
+                <span className="text-lg font-bold text-rose-600">{stats.complaints}</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Stock Alerts</span>
+                <span className={`text-lg font-bold ${stats.inventoryAlerts > 0 ? "text-amber-600 dark:text-amber-500 animate-pulse" : "text-[var(--text-primary)]"}`}>
+                  {stats.inventoryAlerts} low
+                </span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Today's Menu</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.todayFoodMenu} items</span>
+              </div>
+
+              <div className="p-4 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[16px] text-center">
+                <span className="text-[10px] text-[var(--text-muted)] font-extrabold uppercase block mb-1">Active Facilities</span>
+                <span className="text-lg font-bold text-[var(--text-primary)]">{stats.facilitiesCount}</span>
+              </div>
+            </div>
           </div>
 
           {/* Charts Layout */}

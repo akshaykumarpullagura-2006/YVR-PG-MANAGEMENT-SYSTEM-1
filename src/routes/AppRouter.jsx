@@ -23,6 +23,12 @@ import Maintenance from "../pages/Maintenance/Maintenance";
 import Complaints from "../pages/Complaints/Complaints";
 import Reports from "../pages/Reports/Reports";
 import Settings from "../pages/Settings/Settings";
+import Admissions from "../pages/Admissions";
+import Staff from "../pages/Staff";
+import Visitors from "../pages/Visitors";
+
+import PublicComplaint from "../pages/Complaints/PublicComplaint";
+import PublicReview from "../pages/Food/PublicReview";
 
 // Building Context & Toaster
 import { BuildingProvider } from "../context/BuildingContext";
@@ -34,6 +40,12 @@ function AppRouter() {
       <BrowserRouter>
         <Toaster position="top-right" richColors />
         <Routes>
+
+          {/* Public complaint filing page */}
+          <Route path="/public-complaint" element={<PublicComplaint />} />
+          
+          {/* Public food review portal */}
+          <Route path="/public-review" element={<PublicReview />} />
 
           {/* Authentication */}
           <Route element={<AuthLayout />}>
@@ -60,6 +72,7 @@ function AppRouter() {
             }
           >
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/admissions" element={<Admissions />} />
             <Route path="/buildings" element={<Buildings />} />
             <Route path="/rooms" element={<Rooms />} />
             <Route path="/beds" element={<Beds />} />
@@ -71,6 +84,8 @@ function AppRouter() {
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/food" element={<Food />} />
             <Route path="/maintenance" element={<Maintenance />} />
+            <Route path="/staff" element={<Staff />} />
+            <Route path="/visitors" element={<Visitors />} />
             <Route path="/complaints" element={<Complaints />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/settings" element={<Settings />} />

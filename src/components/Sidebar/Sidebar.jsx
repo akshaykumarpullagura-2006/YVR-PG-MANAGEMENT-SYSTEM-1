@@ -1,10 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { Building2, X } from "lucide-react";
+import { Building2, X, Settings } from "lucide-react";
 import "./Sidebar.css";
 
 import sidebarMenu from "../../constants/sidebarMenu";
 
 function Sidebar({ isOpen, onClose }) {
+  const mainItems = sidebarMenu.filter((item) => item.title !== "Settings");
+
   return (
     <aside className={`sidebar ${isOpen ? "open" : ""}`}>
       {/* Sidebar header logo */}
@@ -13,7 +15,7 @@ function Sidebar({ isOpen, onClose }) {
           <Building2 size={22} />
         </div>
         <div>
-          <h2>HAIL MARY</h2>
+          <h2>YVR</h2>
           <span>PG Manager</span>
         </div>
         <button
@@ -27,7 +29,7 @@ function Sidebar({ isOpen, onClose }) {
 
       {/* Sidebar Menu items */}
       <nav className="sidebar-menu">
-        {sidebarMenu.map((item) => {
+        {mainItems.map((item) => {
           const Icon = item.icon;
 
           return (
@@ -45,6 +47,20 @@ function Sidebar({ isOpen, onClose }) {
           );
         })}
       </nav>
+
+      {/* Settings Action at the bottom */}
+      <div className="sidebar-settings">
+        <NavLink
+          to="/settings"
+          onClick={onClose}
+          className={({ isActive }) =>
+            isActive ? "menu-item active" : "menu-item"
+          }
+        >
+          <Settings size={20} />
+          <span>Settings</span>
+        </NavLink>
+      </div>
     </aside>
   );
 }

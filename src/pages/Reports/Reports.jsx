@@ -5,6 +5,8 @@ import { getRents } from "../../services/rentservice";
 import { getExpenses } from "../../services/expenseService";
 import { getRooms } from "../../services/roomService";
 import { getComplaints } from "../../services/complaintService";
+import { getFoodReviewsByBuilding } from "../../services/reviewService";
+import { getMessComplaintsByBuilding } from "../../services/messComplaintService";
 import { Search, Download, Printer, Calendar, FileText, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import "./Reports.css";
@@ -17,6 +19,8 @@ const REPORT_TYPES = [
   { id: "expenses", name: "Expense Report", icon: FileText },
   { id: "occupancy", name: "Occupancy Report", icon: FileText },
   { id: "complaints", name: "Complaints Report", icon: FileText },
+  { id: "food_reviews", name: "Food Reviews Report", icon: FileText },
+  { id: "mess_complaints", name: "Mess Complaints Report", icon: FileText },
 ];
 
 function Reports() {
@@ -149,6 +153,29 @@ function Reports() {
           Date: c.date,
           Description: c.description || "N/A",
         }));
+      } else if (reportType === "food_reviews") {
+        const list = await getFoodReviewsByBuilding(selectedBuilding.name);
+        const filtered = list.filter((r) => isWithinDateRange(r.timestamp));
+        data = filtered.map((r) => ({
+          Meal: r.mealType,
+          Rating: `${r.rating} Stars`,
+          Comment: r.comment || "N/A",
+          Suggestions: r.suggestion || "N/A",
+          Date: r.timestamp ? r.timestamp.split("T")[0] : "N/A",
+        }));
+      } else if (reportType === "mess_complaints") {
+        const list = await getMessComplaintsByBuilding(selectedBuilding.name);
+        const filtered = list.filter((c) => isWithinDateRange(c.timestamp));
+        data = filtered.map((c) => ({
+          "Ticket ID": c.complaintId,
+          Category: c.category,
+          Title: c.title,
+          Status: c.status,
+          Phone: c.phone,
+          Date: c.date,
+          Assignee: c.assignedTo || "Unassigned",
+          "Internal Notes": c.internalNotes || "None",
+        }));
       }
 
       setReportData(data);
@@ -227,7 +254,7 @@ function Reports() {
 
       {/* Printable Report Header */}
       <div className="print-header hidden mb-6 text-slate-800">
-        <h1 className="text-2xl font-bold uppercase">HAIL MARY PG Management</h1>
+        <h1 className="text-2xl font-bold uppercase">YVR PG Management</h1>
         <h2 className="text-lg font-semibold mt-1">
           {selectedBuilding?.name} • {REPORT_TYPES.find((r) => r.id === reportType)?.name}
         </h2>

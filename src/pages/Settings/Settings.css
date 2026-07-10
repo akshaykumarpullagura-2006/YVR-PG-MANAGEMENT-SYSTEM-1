@@ -1,11 +1,26 @@
-/* Settings page overrides */
-.settings-page {
-  padding-bottom: 40px;
+.settings-page select,
+.settings-page textarea,
+.settings-page input[type="text"],
+.settings-page input[type="email"] {
+  transition: all 0.2s ease;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
-.settings-page label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #475569;
+.settings-page select:focus,
+.settings-page textarea:focus,
+.settings-page input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.settings-page textarea {
+  resize: vertical;
+}
+
+/* Custom checkbox customisations */
+.settings-page input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: #2563eb;
 }

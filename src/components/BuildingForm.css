@@ -12,7 +12,8 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-color);
   width: 420px;
   border-radius: 12px;
   padding: 25px;
@@ -22,13 +23,16 @@
 .modal h2 {
   margin-bottom: 20px;
   text-align: center;
+  color: var(--text-primary, #0f172a);
 }
 
 .modal input {
   width: 100%;
   padding: 12px;
   margin-bottom: 15px;
-  border: 1px solid #dcdcdc;
+  border: 1px solid var(--border-color);
+  background: var(--bg-slate-tint, #fff);
+  color: var(--text-primary);
   border-radius: 8px;
   font-size: 15px;
   outline: none;

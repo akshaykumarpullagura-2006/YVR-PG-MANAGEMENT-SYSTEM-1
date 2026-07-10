@@ -12,6 +12,9 @@ import {
   MessageSquare,
   BarChart3,
   Settings,
+  PlusCircle,
+  ShieldCheck,
+  UserCheck,
 } from "lucide-react";
 
 const sidebarMenu = [
@@ -19,6 +22,11 @@ const sidebarMenu = [
     title: "Dashboard",
     icon: LayoutDashboard,
     path: "/dashboard",
+  },
+  {
+    title: "Admissions",
+    icon: PlusCircle,
+    path: "/admissions",
   },
   {
     title: "Buildings",
@@ -64,6 +72,16 @@ const sidebarMenu = [
     title: "Maintenance",
     icon: Wrench,
     path: "/maintenance",
+  },
+  {
+    title: "Staff",
+    icon: ShieldCheck,
+    path: "/staff",
+  },
+  {
+    title: "Visitors",
+    icon: UserCheck,
+    path: "/visitors",
   },
   {
     title: "Complaints",

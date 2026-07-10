@@ -23,20 +23,26 @@ export function BuildingProvider({ children }) {
       const data = await getBuildings();
       setBuildings(data);
       
-      const stored = localStorage.getItem("selectedBuilding");
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          const exists = data.find((b) => b.id === parsed.id || b.name === parsed.name);
-          if (exists) {
-            setSelectedBuildingState(exists);
-            localStorage.setItem("selectedBuilding", JSON.stringify(exists));
+      if (data.length === 0) {
+        setSelectedBuildingState(null);
+        localStorage.removeItem("selectedBuilding");
+      } else {
+        const stored = localStorage.getItem("selectedBuilding");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            const exists = data.find((b) => b.id === parsed.id || b.name === parsed.name);
+            if (exists) {
+              setSelectedBuildingState(exists);
+              localStorage.setItem("selectedBuilding", JSON.stringify(exists));
+            } else {
+              setSelectedBuildingState(null);
+              localStorage.removeItem("selectedBuilding");
+            }
+          } catch (e) {
+            // Ignore parse errors
           }
-        } catch (e) {
-          // Ignore parse errors
         }
-      } else if (data.length > 0 && !selectedBuilding) {
-        // Do not auto-select building unless on building selection screen, or default to first
       }
     } catch (err) {
       console.error("Failed to load buildings in context:", err);

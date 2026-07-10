@@ -1,12 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useBuilding } from "../../context/BuildingContext";
-import { getStudents, addStudent, updateStudent, deleteStudent } from "../../services/studentService";
+import { getStudents, addStudent, updateStudent, deleteStudent, checkoutStudent } from "../../services/studentService";
 import StudentForm from "../../components/StudentForm";
 import { motion } from "framer-motion";
-import { Plus, Search, Edit2, Trash2, AlertCircle, ArrowUpDown, Eye, MessageSquare, Phone, Mail, Download, Clock } from "lucide-react";
+import { 
+  Plus, 
+  Search, 
+  Edit2, 
+  Trash2, 
+  AlertCircle, 
+  ArrowUpDown, 
+  Eye, 
+  MessageSquare, 
+  Phone, 
+  Mail, 
+  Download, 
+  Clock, 
+  LogOut,
+  History 
+} from "lucide-react";
 import { toast } from "sonner";
-import { sendWhatsAppMessage, generateWelcomeMessage, generateRenewalReminder } from "../../utils/communication";
-import "../Complaints/Complaints.css"; // Reuse premium badge styles
+import { sendWhatsAppMessage, generateWelcomeMessage, generateRenewalReminder, generateCheckoutMessage } from "../../utils/communication";
+import "../Complaints/Complaints.css";
 
 function Students() {
   const { selectedBuilding } = useBuilding();
@@ -14,10 +29,12 @@ function Students() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
   const [roomFilter, setRoomFilter] = useState("");
   const [sortBy, setSortBy] = useState("name");
   const [sortOrder, setSortOrder] = useState("asc");
+
+  // Tab State: "active" | "ex"
+  const [activeSubTab, setActiveSubTab] = useState("active");
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -27,6 +44,7 @@ function Students() {
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [itemToCheckout, setItemToCheckout] = useState(null);
   const [selectedStudentProfile, setSelectedStudentProfile] = useState(null);
 
   const loadData = async () => {
@@ -54,7 +72,7 @@ function Students() {
         await updateStudent(editingItem.id, {
           ...formData,
           rent: Number(formData.rent),
-        });
+        }, editingItem);
         toast.success("Resident details updated!");
       } else {
         await addStudent({
@@ -84,6 +102,27 @@ function Students() {
     }
   };
 
+  const handleCheckoutConfirm = async () => {
+    if (!itemToCheckout) return;
+    try {
+      await checkoutStudent(itemToCheckout.id, itemToCheckout);
+      toast.success(`${itemToCheckout.name} checked out successfully! Bed released.`, {
+        action: {
+          label: "Send WhatsApp Checkout",
+          onClick: () => {
+            const msg = generateCheckoutMessage(itemToCheckout.name, itemToCheckout.building || selectedBuilding?.name || "");
+            sendWhatsAppMessage(itemToCheckout.phone, msg);
+          }
+        }
+      });
+      setItemToCheckout(null);
+      await loadData();
+    } catch (err) {
+      console.error(err);
+      toast.error("Checkout failed");
+    }
+  };
+
   const handleDeleteConfirm = async () => {
     if (!itemToDelete) return;
     try {
@@ -97,20 +136,21 @@ function Students() {
     }
   };
 
+  // Filter based on selected subtab status
+  const studentsFilteredByTab = students.filter((s) => {
+    const isLeft = s.status === "Left";
+    return activeSubTab === "ex" ? isLeft : !isLeft;
+  });
+
   // Filter and Sort Logic
-  const filtered = students
+  const filtered = studentsFilteredByTab
     .filter((student) => {
       const matchesSearch =
         student.name?.toLowerCase().includes(search.toLowerCase()) ||
         student.phone?.toLowerCase().includes(search.toLowerCase()) ||
         student.email?.toLowerCase().includes(search.toLowerCase());
-      
-      const cleanStatus = student.status?.trim() || "";
-      const matchesStatus = statusFilter 
-        ? cleanStatus.toLowerCase() === statusFilter.toLowerCase()
-        : true;
       const matchesRoom = roomFilter ? student.room === roomFilter : true;
-      return matchesSearch && matchesStatus && matchesRoom;
+      return matchesSearch && matchesRoom;
     })
     .sort((a, b) => {
       let valA = a[sortBy] || "";
@@ -149,7 +189,7 @@ function Students() {
   };
 
   // Unique rooms list for filter
-  const roomsList = [...new Set(students.map((s) => s.room).filter(Boolean))].sort();
+  const roomsList = [...new Set(studentsFilteredByTab.map((s) => s.room).filter(Boolean))].sort();
 
   return (
     <motion.div
@@ -160,7 +200,7 @@ function Students() {
     >
       <div className="page-header flex justify-between items-center mb-6">
         <div>
-          <h2>Students List</h2>
+          <h2>Residents Directory</h2>
           <p className="text-slate-500">Admit and manage Paying Guests in this building.</p>
         </div>
         <button
@@ -172,6 +212,30 @@ function Students() {
         >
           <Plus size={18} />
           <span>Add Resident</span>
+        </button>
+      </div>
+
+      {/* Sub tabs configuration */}
+      <div className="flex border-b border-slate-100 dark:border-slate-700 mb-6 gap-6">
+        <button
+          onClick={() => { setActiveSubTab("active"); setCurrentPage(1); }}
+          className={`pb-3 font-bold text-sm bg-transparent border-none cursor-pointer transition ${
+            activeSubTab === "active" 
+              ? "text-blue-600 border-b-2 border-blue-600" 
+              : "text-slate-400 hover:text-slate-600"
+          }`}
+        >
+          Active Residents ({students.filter(s => s.status === "Active").length})
+        </button>
+        <button
+          onClick={() => { setActiveSubTab("ex"); setCurrentPage(1); }}
+          className={`pb-3 font-bold text-sm bg-transparent border-none cursor-pointer transition ${
+            activeSubTab === "ex" 
+              ? "text-blue-600 border-b-2 border-blue-600" 
+              : "text-slate-400 hover:text-slate-600"
+          }`}
+        >
+          Ex-Student History ({students.filter(s => s.status === "Left").length})
         </button>
       </div>
 
@@ -190,19 +254,6 @@ function Students() {
             className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg outline-none focus:border-blue-500"
           />
         </div>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="filter-select px-3 py-2 border border-slate-200 rounded-lg outline-none"
-        >
-          <option value="">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Left">Left</option>
-        </select>
 
         <select
           value={roomFilter}
@@ -231,7 +282,7 @@ function Students() {
         <div className="empty-state-card text-center py-16 bg-white rounded-2xl shadow-xs border border-slate-100">
           <AlertCircle size={48} className="mx-auto mb-4 text-slate-400" />
           <h3 className="text-lg font-bold text-slate-700">No Residents Found</h3>
-          <p className="text-slate-500 mt-2">No active student logs match your request.</p>
+          <p className="text-slate-500 mt-2">No student records match your filters.</p>
         </div>
       ) : (
         <div className="table-responsive bg-white rounded-xl shadow-xs border border-slate-100 overflow-hidden">
@@ -244,13 +295,13 @@ function Students() {
                   </div>
                 </th>
                 <th className="p-4">Contact Info</th>
-                <th className="p-4">Room</th>
+                <th className="p-4">Room & Bed</th>
                 <th className="p-4 cursor-pointer hover:bg-slate-100" onClick={() => toggleSort("rent")}>
                   <div className="flex items-center gap-1.5">
                     Rent Bill <ArrowUpDown size={14} />
                   </div>
                 </th>
-                <th className="p-4">Joining Date</th>
+                <th className="p-4">{activeSubTab === "ex" ? "Stay Timeline" : "Joining Date"}</th>
                 <th className="p-4">Status</th>
                 <th className="p-4 text-right">Actions</th>
               </tr>
@@ -260,12 +311,43 @@ function Students() {
                 <tr key={student.id} className="border-b border-slate-100 hover:bg-slate-50/50 transition">
                   <td className="p-4 font-medium text-slate-900">{student.name}</td>
                   <td className="p-4">
-                    <div className="text-slate-700 font-medium text-sm">{student.phone}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-slate-700 font-medium text-sm">{student.phone}</span>
+                      {student.phone && (
+                        <button
+                          onClick={() => {
+                            const msg = student.status === "Left"
+                              ? generateCheckoutMessage(student.name, student.building || selectedBuilding?.name || "")
+                              : generateWelcomeMessage(student.name, student.building || selectedBuilding?.name || "", student.room);
+                            sendWhatsAppMessage(student.phone, msg);
+                          }}
+                          className="p-1 text-emerald-600 hover:bg-emerald-50 rounded transition border-none bg-transparent cursor-pointer"
+                          title={student.status === "Left" ? "Send Checkout WhatsApp" : "Send Welcome (Check-in) WhatsApp"}
+                        >
+                          <MessageSquare size={14} />
+                        </button>
+                      )}
+                    </div>
                     <div className="text-slate-400 text-xs mt-0.5">{student.email}</div>
                   </td>
-                  <td className="p-4 text-slate-700 font-semibold">Room {student.room}</td>
+                  <td className="p-4 text-slate-700">
+                    {activeSubTab === "ex" ? (
+                      <span className="text-slate-400 text-xs font-semibold">Ex-Resident</span>
+                    ) : (
+                      <div className="font-semibold">Room {student.room} • Bed {student.bedNumber || "N/A"}</div>
+                    )}
+                  </td>
                   <td className="p-4 text-slate-900 font-semibold">₹{Number(student.rent || 0).toLocaleString()}</td>
-                  <td className="p-4 text-slate-500">{student.joiningDate}</td>
+                  <td className="p-4 text-slate-500 text-xs font-semibold">
+                    {activeSubTab === "ex" ? (
+                      <div>
+                        <div>In: {student.joiningDate}</div>
+                        <div className="text-rose-600 mt-1">Out: {student.checkoutDate || "N/A"}</div>
+                      </div>
+                    ) : (
+                      student.joiningDate
+                    )}
+                  </td>
                   <td className="p-4">
                     <span className={`badge ${getStatusClass(student.status)}`}>
                       {student.status?.trim()}
@@ -281,16 +363,30 @@ function Students() {
                       >
                         <Eye size={16} />
                       </button>
-                      <button
-                        onClick={() => {
-                          setEditingItem(student);
-                          setShowForm(true);
-                        }}
-                        className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition border-none bg-transparent cursor-pointer"
-                        aria-label="Edit student"
-                      >
-                        <Edit2 size={16} />
-                      </button>
+                      
+                      {activeSubTab === "active" && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setEditingItem(student);
+                              setShowForm(true);
+                            }}
+                            className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition border-none bg-transparent cursor-pointer"
+                            aria-label="Edit student"
+                          >
+                            <Edit2 size={16} />
+                          </button>
+
+                          <button
+                            onClick={() => setItemToCheckout(student)}
+                            title="Check Out Student"
+                            className="p-2 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition border-none bg-transparent cursor-pointer"
+                          >
+                            <LogOut size={16} />
+                          </button>
+                        </>
+                      )}
+
                       <button
                         onClick={() => setItemToDelete(student)}
                         className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition border-none bg-transparent cursor-pointer"
@@ -344,6 +440,32 @@ function Students() {
           }}
           initialData={editingItem}
         />
+      )}
+
+      {/* Checkout Alert Dialog */}
+      {itemToCheckout && (
+        <div className="confirm-overlay z-50">
+          <div className="confirm-modal max-w-sm w-full p-6 bg-white rounded-2xl shadow-xl border border-slate-100 text-center">
+            <h3 className="text-lg font-bold text-slate-800">Confirm Checkout</h3>
+            <p className="text-slate-500 mt-2 mb-6">
+              Are you sure you want to checkout **{itemToCheckout.name}**? This will release Bed {itemToCheckout.bedNumber} and move them to Ex-Student History.
+            </p>
+            <div className="flex gap-4">
+              <button
+                className="flex-1 px-4 py-2.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl font-semibold border-none cursor-pointer"
+                onClick={() => setItemToCheckout(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="flex-1 px-4 py-2.5 bg-amber-600 text-white hover:bg-amber-700 rounded-xl font-semibold border-none cursor-pointer"
+                onClick={handleCheckoutConfirm}
+              >
+                Checkout
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Custom delete alert dialog */}
@@ -402,8 +524,10 @@ function Students() {
             {/* Info Grid */}
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div>
-                <span className="text-xs text-slate-400 block font-semibold">Room Number</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">Room {selectedStudentProfile.room || "N/A"}</span>
+                <span className="text-xs text-slate-400 block font-semibold">Room & Bed</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">
+                  {selectedStudentProfile.status === "Left" ? "Ex-Resident" : `Room ${selectedStudentProfile.room} • Bed ${selectedStudentProfile.bedNumber || "N/A"}`}
+                </span>
               </div>
               <div>
                 <span className="text-xs text-slate-400 block font-semibold">Rent Bill</span>
@@ -417,6 +541,15 @@ function Students() {
                 <span className="text-xs text-slate-400 block font-semibold">Joining Date</span>
                 <span className="font-bold text-slate-800 dark:text-slate-200">{selectedStudentProfile.joiningDate || "N/A"}</span>
               </div>
+              {selectedStudentProfile.docName && (
+                <div className="col-span-2 mt-2 p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl flex justify-between items-center">
+                  <div>
+                    <span className="text-xs text-slate-400 block font-semibold">KYC Document ({selectedStudentProfile.docType})</span>
+                    <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">{selectedStudentProfile.docName}</span>
+                  </div>
+                  <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-extrabold">VERIFIED</span>
+                </div>
+              )}
             </div>
 
             {/* Communication Section */}
@@ -434,7 +567,7 @@ function Students() {
 
                 <button 
                   onClick={() => {
-                    const msg = `Hello ${selectedStudentProfile.name}, this is HAIL MARY PG Management reaching out.`;
+                    const msg = `Hello ${selectedStudentProfile.name}, this is YVR PG Management reaching out.`;
                     sendWhatsAppMessage(selectedStudentProfile.phone, msg);
                   }}
                   className="flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-xl font-semibold border border-emerald-200/50 dark:border-emerald-900/40 text-sm transition cursor-pointer"
@@ -455,7 +588,7 @@ function Students() {
 
                 <button 
                   onClick={() => {
-                    const content = `========================================\n       HAIL MARY PG RENT RECEIPT\n========================================\n\nResident Name: ${selectedStudentProfile.name}\nBuilding:      ${selectedStudentProfile.building}\nRoom Number:   Room ${selectedStudentProfile.room}\nRent Paid:     ₹${Number(selectedStudentProfile.rent || 0).toLocaleString()}\nStatus:        PAID\n\nThank you for choosing HAIL MARY PG!\n========================================`;
+                    const content = `========================================\n       YVR PG RENT RECEIPT\n========================================\n\nResident Name: ${selectedStudentProfile.name}\nBuilding:      ${selectedStudentProfile.building}\nRoom Number:   Room ${selectedStudentProfile.room}\nRent Paid:     ₹${Number(selectedStudentProfile.rent || 0).toLocaleString()}\nStatus:        PAID\n\nThank you for choosing YVR PG!\n========================================`;
                     const blob = new Blob([content], { type: "text/plain" });
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement("a");
@@ -473,16 +606,41 @@ function Students() {
                 </button>
               </div>
 
-              <button
-                onClick={() => {
-                  const msg = generateRenewalReminder(selectedStudentProfile.name);
-                  sendWhatsAppMessage(selectedStudentProfile.phone, msg);
-                }}
-                className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-3 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/20 dark:hover:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-xl font-semibold border border-amber-200/50 dark:border-amber-900/40 text-sm transition cursor-pointer"
-              >
-                <Clock size={16} className="text-amber-500" />
-                <span>Renewal Reminder (7 Days)</span>
-              </button>
+              {selectedStudentProfile.status === "Left" ? (
+                <button
+                  onClick={() => {
+                    const msg = generateCheckoutMessage(selectedStudentProfile.name, selectedStudentProfile.building || selectedBuilding?.name || "");
+                    sendWhatsAppMessage(selectedStudentProfile.phone, msg);
+                  }}
+                  className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-3 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/20 dark:hover:bg-rose-900/30 text-rose-700 dark:text-rose-400 rounded-xl font-semibold border border-rose-200/50 dark:border-rose-900/40 text-sm transition cursor-pointer"
+                >
+                  <LogOut size={16} className="text-rose-500" />
+                  <span>Send Checkout WhatsApp</span>
+                </button>
+              ) : (
+                <div className="flex flex-col gap-2 mt-3">
+                  <button
+                    onClick={() => {
+                      const msg = generateWelcomeMessage(selectedStudentProfile.name, selectedStudentProfile.building || selectedBuilding?.name || "", selectedStudentProfile.room);
+                      sendWhatsAppMessage(selectedStudentProfile.phone, msg);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-xl font-semibold border border-emerald-200/50 dark:border-emerald-900/40 text-sm transition cursor-pointer"
+                  >
+                    <MessageSquare size={16} className="text-emerald-500" />
+                    <span>Send Welcome (Check-in) WhatsApp</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      const msg = generateRenewalReminder(selectedStudentProfile.name);
+                      sendWhatsAppMessage(selectedStudentProfile.phone, msg);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/20 dark:hover:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-xl font-semibold border border-amber-200/50 dark:border-amber-900/40 text-sm transition cursor-pointer"
+                  >
+                    <Clock size={16} className="text-amber-500" />
+                    <span>Renewal Reminder (7 Days)</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

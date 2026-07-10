@@ -138,3 +138,9 @@
   color: var(--text-muted);
   font-size: 13px;
 }
+
+.sidebar-settings {
+  border-top: 1px solid var(--border-color);
+  padding-top: 18px;
+  margin-top: 18px;
+}

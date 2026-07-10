@@ -90,8 +90,8 @@ function Rooms() {
   // Filter and Sort Logic
   const filtered = rooms
     .filter((room) => {
-      const matchesSearch = room.roomNumber
-        ?.toLowerCase()
+      const matchesSearch = String(room.roomNumber || "")
+        .toLowerCase()
         .includes(search.toLowerCase());
       const matchesType = typeFilter ? room.type === typeFilter : true;
       const matchesFloor = floorFilter ? String(room.floor) === floorFilter : true;
@@ -243,8 +243,8 @@ function Rooms() {
               {paginatedItems.map((room) => (
                 <tr key={room.id} className="border-b border-slate-100 hover:bg-slate-50/50 transition">
                   <td className="p-4 font-medium text-slate-900">Room {room.roomNumber}</td>
-                  <td className="p-4 text-slate-700">{room.floor} floor</td>
-                  <td className="p-4 text-slate-700 font-semibold">{room.beds} beds</td>
+                  <td className="p-4 text-slate-700">Floor {room.floor}</td>
+                  <td className="p-4 text-slate-700 font-semibold">{room.beds} Beds</td>
                   <td className="p-4 text-slate-900 font-semibold">₹{Number(room.rent || 0).toLocaleString()}</td>
                   <td className="p-4 text-slate-700">{room.type}</td>
                   <td className="p-4 text-right">

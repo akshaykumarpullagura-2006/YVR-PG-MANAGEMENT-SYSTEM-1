@@ -100,10 +100,10 @@
 .login-card {
   width: 100%;
   max-width: 450px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--bg-card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid var(--border-color);
   border-radius: 28px;
   padding: 48px;
   box-shadow: 
@@ -111,9 +111,32 @@
     0 15px 25px -10px rgba(37, 99, 235, 0.04);
 }
 
-/* Form input spacing adjustment */
+/* Dark mode overrides for login layout */
+.dark .login-page {
+  background: radial-gradient(circle at 10% 20%, #0b0f19 0%, #1e293b 100%);
+}
+
+.dark .login-left {
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
 .login-card input {
-  background: #ffffff;
+  background: var(--bg-slate-tint, #ffffff);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.dark .logo h1,
+.dark .hero h2 {
+  color: var(--text-primary) !important;
+}
+
+.dark .logo-sub {
+  color: var(--text-muted) !important;
+}
+
+.dark .hero-desc {
+  color: var(--text-secondary) !important;
 }
 
 /* Responsive Overrides */

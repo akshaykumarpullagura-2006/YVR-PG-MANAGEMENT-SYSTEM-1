@@ -147,7 +147,7 @@ function Navbar({ onMenuClick }) {
       try {
         const alertsList = [];
 
-        // 1. Check complaints
+        // 1. Check complaints (PG Room)
         const compSnap = await getDocs(collection(db, "complaints"));
         let openComplaints = 0;
         compSnap.forEach(doc => {
@@ -221,6 +221,92 @@ function Navbar({ onMenuClick }) {
             color: "#2563EB",
             path: "/maintenance"
           });
+        }
+
+        // 5. Check food reviews average rating
+        try {
+          const reviewSnap = await getDocs(collection(db, "food_reviews"));
+          const buildingReviews = [];
+          reviewSnap.forEach(doc => {
+            const r = doc.data();
+            if (r.building === selectedBuilding.name) {
+              buildingReviews.push(r);
+            }
+          });
+          if (buildingReviews.length > 0) {
+            const sum = buildingReviews.reduce((s, r) => s + Number(r.rating || 0), 0);
+            const avg = sum / buildingReviews.length;
+            if (avg < 3.5) {
+              alertsList.push({
+                id: "alert-food-avg",
+                title: "Food Rating Critical",
+                text: `Average food rating is ${avg.toFixed(1)}/5 (below 3.5 threshold).`,
+                color: "#EF4444",
+                path: "/food"
+              });
+            }
+          }
+        } catch (err) {
+          console.error("Reviews alerts error:", err);
+        }
+
+        // 6. Check mess complaints alerts
+        try {
+          const messCompSnap = await getDocs(collection(db, "mess_complaints"));
+          let submittedCount = 0;
+          let overdueCount = 0;
+          let todayCount = 0;
+          const todayStr = new Date().toISOString().split("T")[0];
+          
+          const threeDaysAgo = new Date();
+          threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+
+          messCompSnap.forEach(doc => {
+            const c = doc.data();
+            if (c.building === selectedBuilding.name) {
+              if (c.status === "Submitted") {
+                submittedCount++;
+              }
+              if (c.date === todayStr) {
+                todayCount++;
+              }
+              if ((c.status === "Submitted" || c.status === "In Progress" || c.status === "Under Review") && c.timestamp && new Date(c.timestamp) < threeDaysAgo) {
+                overdueCount++;
+              }
+            }
+          });
+
+          if (submittedCount > 0) {
+            alertsList.push({
+              id: "alert-mess-new",
+              title: "New Mess Complaints",
+              text: `${submittedCount} new mess complaints logged.`,
+              color: "#2563EB",
+              path: "/complaints"
+            });
+          }
+
+          if (overdueCount > 0) {
+            alertsList.push({
+              id: "alert-mess-overdue",
+              title: "Overdue Complaints Alert",
+              text: `${overdueCount} mess complaints unresolved for >3 days.`,
+              color: "#EF4444",
+              path: "/complaints"
+            });
+          }
+
+          if (todayCount > 10) {
+            alertsList.push({
+              id: "alert-mess-volume",
+              title: "High Complaints Volume",
+              text: `High volume alert: ${todayCount} complaints filed today!`,
+              color: "#EF4444",
+              path: "/complaints"
+            });
+          }
+        } catch (err) {
+          console.error("Mess complaints alerts error:", err);
         }
 
         if (alertsList.length === 0) {

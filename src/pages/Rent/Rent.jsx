@@ -156,7 +156,7 @@ function Rent() {
   const handleSendReminder = (student) => {
     const msg = generateRentReminder(
       student.name,
-      selectedBuilding?.name || "HAIL MARY PG",
+      selectedBuilding?.name || "YVR PG",
       student.room || "N/A",
       student.rent
     );
@@ -286,7 +286,7 @@ function Rent() {
 
       {/* Printable Report Header */}
       <div className="print-header hidden mb-6 text-slate-800">
-        <h1 className="text-2xl font-bold uppercase">HAIL MARY PG Management</h1>
+        <h1 className="text-2xl font-bold uppercase">YVR PG Management</h1>
         <h2 className="text-lg font-semibold mt-1">
           {selectedBuilding?.name} • Rent Ledger ({selectedMonth})
         </h2>

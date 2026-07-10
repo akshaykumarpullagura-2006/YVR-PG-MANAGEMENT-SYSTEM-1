@@ -58,7 +58,7 @@ function Login() {
             <Building2 size={24} />
           </div>
           <div>
-            <h1>HAIL MARY</h1>
+            <h1>YVR</h1>
             <p className="logo-sub">Premium PG Management Platform</p>
           </div>
         </motion.div>
@@ -95,7 +95,7 @@ function Login() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.5 }}
           >
-            Hail Mary helps PG owners manage students, rent collections,
+            YVR helps PG owners manage students, rent collections,
             expenses, inventory, complaints, and analytics in one place.
           </motion.p>
 
@@ -188,7 +188,7 @@ function Login() {
           </motion.button>
 
           <p className="mt-8 text-center text-xs text-slate-400 font-medium">
-            © 2026 Hail Mary • PG Management Platform
+            © 2026 YVR • PG Management Platform
           </p>
         </motion.form>
       </div>

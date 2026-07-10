@@ -1,0 +1,50 @@
+.ai-assistant-wrapper {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  font-family: inherit;
+}
+
+.floating-chat-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.floating-chat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+  background: #1d4ed8;
+}
+
+.floating-chat-btn.open {
+  background: #ef4444;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+}
+
+.ai-chat-drawer {
+  position: absolute;
+  bottom: 64px;
+  right: 0;
+  width: 360px;
+  height: 500px;
+  transition: all 0.3s ease;
+}
+
+@media (max-width: 480px) {
+  .ai-chat-drawer {
+    width: 290px;
+    height: 400px;
+    right: -10px;
+  }
+}

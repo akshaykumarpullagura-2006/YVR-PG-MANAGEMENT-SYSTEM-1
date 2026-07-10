@@ -5,8 +5,12 @@ import { Plus, Search, Edit2, Trash2, AlertCircle, ArrowUpDown } from "lucide-re
 import { toast } from "sonner";
 import "../Complaints/Complaints.css"; // Reuse premium badge and confirmation styles
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { useBuilding } from "../../context/BuildingContext";
 
 function Buildings() {
+  const navigate = useNavigate();
+  const { selectedBuilding, setSelectedBuilding, refreshBuildings } = useBuilding();
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -27,6 +31,10 @@ function Buildings() {
     try {
       const data = await getBuildings();
       setBuildings(data);
+      if (data.length === 0) {
+        setSelectedBuilding(null);
+        navigate("/building");
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to load buildings");
@@ -71,8 +79,17 @@ function Buildings() {
     try {
       await deleteBuilding(itemToDelete.id);
       toast.success("Building deleted successfully!");
+      
+      const wasSelected = selectedBuilding?.id === itemToDelete.id || selectedBuilding?.name === itemToDelete.name;
+      
       setItemToDelete(null);
       await loadData();
+      await refreshBuildings();
+      
+      if (wasSelected) {
+        setSelectedBuilding(null);
+        navigate("/building");
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to delete building");
